@@ -1,0 +1,50 @@
+Finalize GroupAggregate  (cost=31671.80..31882.35 rows=792 width=42) (actual time=146.911..149.337 rows=180 loops=1)
+  Group Key: d.month_start, r.region_name
+  Buffers: shared hit=7318 read=13160
+  I/O Timings: shared read=27.660
+  ->  Gather Merge  (cost=31671.80..31856.61 rows=1584 width=42) (actual time=146.883..148.925 rows=540 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=7318 read=13160
+        I/O Timings: shared read=27.660
+        ->  Sort  (cost=30671.77..30673.75 rows=792 width=42) (actual time=144.061..144.071 rows=180 loops=3)
+              Sort Key: d.month_start, r.region_name
+              Sort Method: quicksort  Memory: 43kB
+              Buffers: shared hit=7318 read=13160
+              I/O Timings: shared read=27.660
+              Worker 0:  Sort Method: quicksort  Memory: 43kB
+              Worker 1:  Sort Method: quicksort  Memory: 43kB
+              ->  Partial HashAggregate  (cost=30623.74..30633.64 rows=792 width=42) (actual time=143.906..143.954 rows=180 loops=3)
+                    Group Key: d.month_start, r.region_name
+                    Batches: 1  Memory Usage: 169kB
+                    Buffers: shared hit=7282 read=13160
+                    I/O Timings: shared read=27.660
+                    Worker 0:  Batches: 1  Memory Usage: 169kB
+                    Worker 1:  Batches: 1  Memory Usage: 169kB
+                    ->  Hash Join  (cost=155.85..27814.08 rows=374621 width=16) (actual time=0.897..103.336 rows=299733 loops=3)
+                          Hash Cond: (f.region_key = r.region_key)
+                          Buffers: shared hit=7282 read=13160
+                          I/O Timings: shared read=27.660
+                          ->  Hash Join  (cost=154.41..26620.87 rows=374621 width=12) (actual time=0.837..76.658 rows=299733 loops=3)
+                                Hash Cond: (f.order_date_key = d.date_key)
+                                Buffers: shared hit=7249 read=13160
+                                I/O Timings: shared read=27.660
+                                ->  Parallel Seq Scan on fact_sales f  (cost=0.00..25482.05 rows=374621 width=12) (actual time=0.015..42.535 rows=299733 loops=3)
+                                      Filter: (status_code = 'DELIVERED'::text)
+                                      Rows Removed by Filter: 39150
+                                      Buffers: shared hit=7027 read=13160
+                                      I/O Timings: shared read=27.660
+                                ->  Hash  (cost=104.18..104.18 rows=4018 width=8) (actual time=0.774..0.775 rows=4018 loops=3)
+                                      Buckets: 4096  Batches: 1  Memory Usage: 189kB
+                                      Buffers: shared hit=192
+                                      ->  Seq Scan on dim_date d  (cost=0.00..104.18 rows=4018 width=8) (actual time=0.007..0.405 rows=4018 loops=3)
+                                            Buffers: shared hit=192
+                          ->  Hash  (cost=1.20..1.20 rows=20 width=8) (actual time=0.021..0.022 rows=20 loops=3)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=3
+                                ->  Seq Scan on dim_region r  (cost=0.00..1.20 rows=20 width=8) (actual time=0.013..0.014 rows=20 loops=3)
+                                      Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.203 ms
+Execution Time: 149.565 ms

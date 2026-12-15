@@ -1,0 +1,8 @@
+Sort  (cost=10.54..10.99 rows=180 width=17) (actual time=0.038..0.043 rows=180 loops=1)
+  Sort Key: month_start, region_name
+  Sort Method: quicksort  Memory: 33kB
+  Buffers: shared hit=2
+  ->  Seq Scan on mv_region_month  (cost=0.00..3.80 rows=180 width=17) (actual time=0.003..0.009 rows=180 loops=1)
+        Buffers: shared hit=2
+Planning Time: 0.018 ms
+Execution Time: 0.062 ms

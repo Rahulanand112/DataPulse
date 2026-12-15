@@ -1,0 +1,22 @@
+Aggregate  (cost=33703.31..33703.32 rows=1 width=48) (actual time=43.785..44.584 rows=1 loops=1)
+  Buffers: shared hit=3286 read=17056
+  I/O Timings: shared read=16.933
+  ->  Gather Merge  (cost=29588.37..33454.36 rows=33194 width=23) (actual time=33.356..40.696 rows=34860 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=3286 read=17056
+        I/O Timings: shared read=16.933
+        ->  Sort  (cost=28588.34..28622.92 rows=13831 width=23) (actual time=31.226..31.563 rows=11620 loops=3)
+              Sort Key: order_id
+              Sort Method: quicksort  Memory: 915kB
+              Buffers: shared hit=3286 read=17056
+              I/O Timings: shared read=16.933
+              Worker 0:  Sort Method: quicksort  Memory: 934kB
+              Worker 1:  Sort Method: quicksort  Memory: 963kB
+              ->  Parallel Seq Scan on fact_sales f  (cost=0.00..27637.07 rows=13831 width=23) (actual time=19.629..23.452 rows=11620 loops=3)
+                    Filter: ((order_date_key >= 20260301) AND (order_date_key <= 20260331) AND (status_code = 'DELIVERED'::text))
+                    Rows Removed by Filter: 327263
+                    Buffers: shared hit=3168 read=17056
+                    I/O Timings: shared read=16.933
+Planning Time: 0.059 ms
+Execution Time: 44.679 ms

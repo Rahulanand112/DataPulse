@@ -1,0 +1,11 @@
+customer_id,full_name,email,segment,city,state_code,registration_date,updated_at
+C000001,Pooja Iyer,pooja.iyer.1@example.com,Business,Bhubaneswar,OR,2022-01-01,2022-01-01T10:00:00+05:30
+C000002,Ishaan Chatterjee,ishaan.chatterjee.2@example.com,Standard,Faridabad,HR,2022-01-02,2022-01-02T10:00:00+05:30
+C000003,Sai Mukherjee,sai.mukherjee.3@example.com,Standard,Faridabad,HR,2022-01-02,2022-01-02T10:00:00+05:30
+C000004,Vikram Fernandes,vikram.fernandes.4@example.com,Standard,Siliguri,WB,2022-01-03,2022-01-03T10:00:00+05:30
+C000005,Rohan Gill,rohan.gill.5@example.com,Standard,Hyderabad,TG,2022-01-03,2022-01-03T10:00:00+05:30
+C000006,Aadhya Singh,aadhya.singh.6@example.com,Premium,Noida,UP,2022-01-03,2022-01-03T10:00:00+05:30
+C000007,Imran Sharma,imran.sharma.7@example.com,Premium,Ludhiana,PB,2022-01-03,2022-01-03T10:00:00+05:30
+C000008,Reyansh Khan,reyansh.khan.8@example.com,Standard,Gurugram,HR,2022-01-04,2022-01-04T10:00:00+05:30
+C000009,Saanvi Das,saanvi.das.9@example.com,Standard,Surat,GJ,2022-01-04,2022-01-04T10:00:00+05:30
+C000010,Pari Desai,pari.desai.10@example.com,Premium,Chennai,TN,2022-01-05,2022-01-05T10:00:00+05:30

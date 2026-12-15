@@ -1,0 +1,11 @@
+supplier_id,supplier_name,country,updated_at
+S001,Vertex Industries 001,India,2021-06-01T09:00:00+05:30
+S002,Meridian Enterprises 002,China,2021-06-01T09:00:00+05:30
+S003,Meridian Industries 003,India,2021-06-01T09:00:00+05:30
+S004,Nimbus Manufacturing 004,India,2021-06-01T09:00:00+05:30
+S005,Falcon Traders 005,India,2021-06-01T09:00:00+05:30
+S006,Evergreen Enterprises 006,India,2021-06-01T09:00:00+05:30
+S007,Pinnacle Distributors 007,India,2021-06-01T09:00:00+05:30
+S008,Orchid Manufacturing 008,China,2021-06-01T09:00:00+05:30
+S009,Ganga Industries 009,India,2021-06-01T09:00:00+05:30
+S010,Quartz Distributors 010,India,2021-06-01T09:00:00+05:30

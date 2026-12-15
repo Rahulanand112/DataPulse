@@ -1,0 +1,437 @@
+{
+  "generated_at": "2026-12-15T16:27:20+00:00",
+  "repeats": 7,
+  "warmup_runs": 2,
+  "environment": {
+    "postgres_version": "16.6",
+    "fact_rows": 1016650,
+    "warehouse_fact_rows": 101665,
+    "amplification": 10,
+    "bench_fact_size": "180 MB",
+    "shared_buffers": "256MB",
+    "work_mem": "16MB",
+    "max_parallel_workers_per_gather": "2",
+    "random_page_cost": "4",
+    "jit": "off",
+    "host": "Docker Desktop (WSL2) on a Windows laptop, postgres:16.6-alpine"
+  },
+  "benchmarks": [
+    {
+      "id": "B1",
+      "title": "Revenue for a one-month date range",
+      "workload": "Recognized revenue, orders and units for March 2026, filtered on the order date key.",
+      "optimization": "B-tree index on fact_sales(order_date_key) INCLUDE (status_code, net_sales_amount, quantity, order_id) so the range can be answered from the index.",
+      "baseline": {
+        "sql": "SELECT sum(f.net_sales_amount) AS revenue, count(DISTINCT f.order_id) AS orders, sum(f.quantity) AS units\nFROM bench.fact_sales f\nWHERE f.order_date_key BETWEEN 20260301 AND 20260331 AND f.status_code = 'DELIVERED'",
+        "runs_ms": [
+          44.128,
+          44.2,
+          44.259,
+          44.385,
+          44.401,
+          44.518,
+          44.604
+        ],
+        "median_ms": 44.385,
+        "min_ms": 44.128,
+        "max_ms": 44.604,
+        "p90_ms": 44.518,
+        "stdev_ms": 0.171,
+        "planning_median_ms": 0.059,
+        "actual_rows": 1,
+        "scan_types": [
+          "Seq Scan (fact_sales)"
+        ],
+        "shared_hit": 3190,
+        "shared_read": 17152,
+        "first_run": {
+          "execution_ms": 45.404,
+          "shared_read": 17920,
+          "shared_hit": 2422
+        },
+        "plan_text": "Aggregate  (cost=33703.31..33703.32 rows=1 width=48) (actual time=43.785..44.584 rows=1 loops=1)\n  Buffers: shared hit=3286 read=17056\n  I/O Timings: shared read=16.933\n  ->  Gather Merge  (cost=29588.37..33454.36 rows=33194 width=23) (actual time=33.356..40.696 rows=34860 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=3286 read=17056\n        I/O Timings: shared read=16.933\n        ->  Sort  (cost=28588.34..28622.92 rows=13831 width=23) (actual time=31.226..31.563 rows=11620 loops=3)\n              Sort Key: order_id\n              Sort Method: quicksort  Memory: 915kB\n              Buffers: shared hit=3286 read=17056\n              I/O Timings: shared read=16.933\n              Worker 0:  Sort Method: quicksort  Memory: 934kB\n              Worker 1:  Sort Method: quicksort  Memory: 963kB\n              ->  Parallel Seq Scan on fact_sales f  (cost=0.00..27637.07 rows=13831 width=23) (actual time=19.629..23.452 rows=11620 loops=3)\n                    Filter: ((order_date_key >= 20260301) AND (order_date_key <= 20260331) AND (status_code = 'DELIVERED'::text))\n                    Rows Removed by Filter: 327263\n                    Buffers: shared hit=3168 read=17056\n                    I/O Timings: shared read=16.933\nPlanning Time: 0.059 ms\nExecution Time: 44.679 ms"
+      },
+      "optimized": {
+        "sql": "SELECT sum(f.net_sales_amount) AS revenue, count(DISTINCT f.order_id) AS orders, sum(f.quantity) AS units\nFROM bench.fact_sales f\nWHERE f.order_date_key BETWEEN 20260301 AND 20260331 AND f.status_code = 'DELIVERED'",
+        "runs_ms": [
+          32.858,
+          32.859,
+          32.874,
+          32.472,
+          33.017,
+          32.304,
+          34.523
+        ],
+        "median_ms": 32.859,
+        "min_ms": 32.304,
+        "max_ms": 34.523,
+        "p90_ms": 33.017,
+        "stdev_ms": 0.723,
+        "planning_median_ms": 0.074,
+        "actual_rows": 1,
+        "scan_types": [
+          "Index Only Scan (fact_sales)"
+        ],
+        "shared_hit": 306,
+        "shared_read": 0,
+        "first_run": {
+          "execution_ms": 36.258,
+          "shared_read": 305,
+          "shared_hit": 1
+        },
+        "plan_text": "Aggregate  (cost=4583.04..4583.05 rows=1 width=48) (actual time=33.851..33.852 rows=1 loops=1)\n  Buffers: shared hit=306\n  ->  Sort  (cost=4266.94..4345.97 rows=31610 width=23) (actual time=28.230..29.340 rows=34860 loops=1)\n        Sort Key: order_id\n        Sort Method: quicksort  Memory: 3196kB\n        Buffers: shared hit=306\n        ->  Index Only Scan using bx_fact_date on fact_sales f  (cost=0.42..1904.39 rows=31610 width=23) (actual time=0.028..3.982 rows=34860 loops=1)\n              Index Cond: ((order_date_key >= 20260301) AND (order_date_key <= 20260331))\n              Filter: (status_code = 'DELIVERED'::text)\n              Rows Removed by Filter: 4790\n              Heap Fetches: 0\n              Buffers: shared hit=306\nPlanning Time: 0.068 ms\nExecution Time: 34.064 ms"
+      },
+      "indexes": [
+        {
+          "index": "bench.bx_fact_date",
+          "definition": "CREATE INDEX bx_fact_date ON bench.fact_sales USING btree (order_date_key) INCLUDE (status_code, net_sales_amount, quantity, order_id)",
+          "size": "61 MB",
+          "bytes": 63897600
+        }
+      ],
+      "speedup": 1.35,
+      "results_equal": true,
+      "result_rows": 1,
+      "explanation": "Median 44.38 ms -> 32.86 ms (1.4x). Baseline plan: Seq Scan (fact_sales); optimized plan: Index Only Scan (fact_sales). Buffers touched (hit+read): 20,342 -> 306. The index turns a full (parallel) scan of the 1M-row heap into an index-only scan of ~4% of the index, cutting buffers by well over an order of magnitude. Wall time improves much less because COUNT(DISTINCT order_id) still has to sort every qualifying row, and that sort dominates the optimized plan.",
+      "cold": "first (warm-up) execution: baseline 45.404 ms with 17920 blocks read from outside shared_buffers; optimized 36.258 ms with 305 blocks read."
+    },
+    {
+      "id": "B2",
+      "title": "Customer transaction history",
+      "workload": "All order lines of the most active customer (all SCD2 versions) with product names, newest first.",
+      "optimization": "B-tree index on the join/filter key fact_sales(customer_key).",
+      "baseline": {
+        "sql": "SELECT f.order_id, f.order_ts, p.product_name, f.quantity, f.net_sales_amount, f.status_code\nFROM bench.fact_sales f\nJOIN bench.dim_customer c ON c.customer_key = f.customer_key\nJOIN bench.dim_product p ON p.product_key = f.product_key\nWHERE c.customer_id = 'C002103'\nORDER BY f.order_ts DESC, f.order_item_id",
+        "runs_ms": [
+          46.44,
+          44.842,
+          44.769,
+          44.437,
+          44.921,
+          44.632,
+          44.207
+        ],
+        "median_ms": 44.769,
+        "min_ms": 44.207,
+        "max_ms": 46.44,
+        "p90_ms": 44.921,
+        "stdev_ms": 0.726,
+        "planning_median_ms": 0.287,
+        "actual_rows": 6080,
+        "scan_types": [
+          "Index Scan (dim_product)",
+          "Seq Scan (dim_customer)",
+          "Seq Scan (fact_sales)"
+        ],
+        "shared_hit": 23559,
+        "shared_read": 15968,
+        "first_run": {
+          "execution_ms": 52.103,
+          "shared_read": 16736,
+          "shared_hit": 22791
+        },
+        "plan_text": "Gather Merge  (cost=26990.79..27001.06 rows=88 width=76) (actual time=43.344..45.621 rows=6080 loops=1)\n  Workers Planned: 2\n  Workers Launched: 2\n  Buffers: shared hit=23655 read=15872\n  I/O Timings: shared read=17.027\n  ->  Sort  (cost=25990.77..25990.88 rows=44 width=76) (actual time=41.112..41.185 rows=2027 loops=3)\n        Sort Key: f.order_ts DESC, f.order_item_id\n        Sort Method: quicksort  Memory: 360kB\n        Buffers: shared hit=23655 read=15872\n        I/O Timings: shared read=17.027\n        Worker 0:  Sort Method: quicksort  Memory: 254kB\n        Worker 1:  Sort Method: quicksort  Memory: 238kB\n        ->  Nested Loop  (cost=441.47..25989.57 rows=44 width=76) (actual time=1.341..39.572 rows=2027 loops=3)\n              Buffers: shared hit=23619 read=15872\n              I/O Timings: shared read=17.027\n              ->  Hash Join  (cost=441.20..25976.69 rows=44 width=62) (actual time=1.324..38.160 rows=2027 loops=3)\n                    Hash Cond: (f.customer_key = c.customer_key)\n                    Buffers: shared hit=5377 read=15872\n                    I/O Timings: shared read=17.027\n                    ->  Parallel Seq Scan on fact_sales f  (cost=0.00..24423.04 rows=423604 width=70) (actual time=0.013..20.783 rows=338883 loops=3)\n                          Buffers: shared hit=4315 read=15872\n                          I/O Timings: shared read=17.027\n                    ->  Hash  (cost=441.19..441.19 rows=1 width=8) (actual time=0.598..0.598 rows=1 loops=3)\n                          Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                          Buffers: shared hit=960\n                          ->  Seq Scan on dim_customer c  (cost=0.00..441.19 rows=1 width=8) (actual time=0.125..0.593 rows=1 loops=3)\n                                Filter: (customer_id = 'C002103'::text)\n                                Rows Removed by Filter: 9694\n                                Buffers: shared hit=960\n              ->  Index Scan using dim_product_pkey on dim_product p  (cost=0.28..0.29 rows=1 width=30) (actual time=0.001..0.001 rows=1 loops=6080)\n                    Index Cond: (product_key = f.product_key)\n                    Buffers: shared hit=18242\nPlanning:\n  Buffers: shared hit=12\nPlanning Time: 0.277 ms\nExecution Time: 45.996 ms"
+      },
+      "optimized": {
+        "sql": "SELECT f.order_id, f.order_ts, p.product_name, f.quantity, f.net_sales_amount, f.status_code\nFROM bench.fact_sales f\nJOIN bench.dim_customer c ON c.customer_key = f.customer_key\nJOIN bench.dim_product p ON p.product_key = f.product_key\nWHERE c.customer_id = 'C002103'\nORDER BY f.order_ts DESC, f.order_item_id",
+        "runs_ms": [
+          9.874,
+          10.004,
+          9.915,
+          9.868,
+          9.967,
+          10.087,
+          10.169
+        ],
+        "median_ms": 9.967,
+        "min_ms": 9.868,
+        "max_ms": 10.169,
+        "p90_ms": 10.087,
+        "stdev_ms": 0.112,
+        "planning_median_ms": 0.306,
+        "actual_rows": 6080,
+        "scan_types": [
+          "Bitmap Heap Scan (fact_sales)",
+          "Bitmap Index Scan (bx_fact_customer)",
+          "Index Scan (dim_customer)",
+          "Index Scan (dim_product)"
+        ],
+        "shared_hit": 18648,
+        "shared_read": 0,
+        "first_run": {
+          "execution_ms": 11.407,
+          "shared_read": 353,
+          "shared_hit": 18295
+        },
+        "plan_text": "Sort  (cost=782.56..782.82 rows=105 width=76) (actual time=9.635..9.832 rows=6080 loops=1)\n  Sort Key: f.order_ts DESC, f.order_item_id\n  Sort Method: quicksort  Memory: 851kB\n  Buffers: shared hit=18648\n  ->  Nested Loop  (cost=6.51..779.03 rows=105 width=76) (actual time=0.145..5.329 rows=6080 loops=1)\n        Buffers: shared hit=18648\n        ->  Nested Loop  (cost=6.24..748.30 rows=105 width=62) (actual time=0.138..1.516 rows=6080 loops=1)\n              Buffers: shared hit=408\n              ->  Index Scan using bx_dim_customer_id on dim_customer c  (cost=0.29..8.30 rows=1 width=8) (actual time=0.009..0.010 rows=1 loops=1)\n                    Index Cond: (customer_id = 'C002103'::text)\n                    Buffers: shared hit=3\n              ->  Bitmap Heap Scan on fact_sales f  (cost=5.95..738.03 rows=197 width=70) (actual time=0.127..0.911 rows=6080 loops=1)\n                    Recheck Cond: (customer_key = c.customer_key)\n                    Heap Blocks: exact=397\n                    Buffers: shared hit=405\n                    ->  Bitmap Index Scan on bx_fact_customer  (cost=0.00..5.90 rows=197 width=0) (actual time=0.095..0.096 rows=6080 loops=1)\n                          Index Cond: (customer_key = c.customer_key)\n                          Buffers: shared hit=8\n        ->  Index Scan using dim_product_pkey on dim_product p  (cost=0.28..0.29 rows=1 width=30) (actual time=0.000..0.000 rows=1 loops=6080)\n              Index Cond: (product_key = f.product_key)\n              Buffers: shared hit=18240\nPlanning:\n  Buffers: shared hit=20\nPlanning Time: 0.317 ms\nExecution Time: 10.207 ms"
+      },
+      "indexes": [
+        {
+          "index": "bench.bx_fact_customer",
+          "definition": "CREATE INDEX bx_fact_customer ON bench.fact_sales USING btree (customer_key)",
+          "size": "7112 kB",
+          "bytes": 7282688
+        },
+        {
+          "index": "bench.bx_dim_customer_id",
+          "definition": "CREATE INDEX bx_dim_customer_id ON bench.dim_customer USING btree (customer_id)",
+          "size": "232 kB",
+          "bytes": 237568
+        }
+      ],
+      "speedup": 4.49,
+      "results_equal": true,
+      "result_rows": 6080,
+      "explanation": "Median 44.77 ms -> 9.97 ms (4.5x). Baseline plan: Index Scan (dim_product), Seq Scan (dim_customer), Seq Scan (fact_sales); optimized plan: Bitmap Heap Scan (fact_sales), Bitmap Index Scan (bx_fact_customer), Index Scan (dim_customer), Index Scan (dim_product). Buffers touched (hit+read): 39,527 -> 18,648. A selective lookup (well under 1% of the fact rows): without an index on the foreign key every query scans the whole fact table and hash-joins it; with the index a bitmap scan reads only the heap pages holding that customer's rows. Because the bench table replicates each order 10x, the customer has 10x more rows than in the warehouse, so the remaining time is mostly heap fetches and the final sort.",
+      "cold": "first (warm-up) execution: baseline 52.103 ms with 16736 blocks read from outside shared_buffers; optimized 11.407 ms with 353 blocks read."
+    },
+    {
+      "id": "B3",
+      "title": "Sales by product category for one quarter",
+      "workload": "Recognized revenue per department/category for Q1 2026 (join fact -> product version).",
+      "optimization": "Composite covering index fact_sales(order_date_key, status_code) INCLUDE (product_key, net_sales_amount).",
+      "baseline": {
+        "sql": "SELECT p.department_name, p.category_name, sum(f.net_sales_amount) AS revenue\nFROM bench.fact_sales f\nJOIN bench.dim_product p ON p.product_key = f.product_key\nWHERE f.order_date_key BETWEEN 20260101 AND 20260331 AND f.status_code = 'DELIVERED'\nGROUP BY p.department_name, p.category_name\nORDER BY revenue DESC, p.category_name",
+        "runs_ms": [
+          41.62,
+          39.901,
+          40.393,
+          39.021,
+          38.99,
+          39.315,
+          38.705
+        ],
+        "median_ms": 39.315,
+        "min_ms": 38.705,
+        "max_ms": 41.62,
+        "p90_ms": 40.393,
+        "stdev_ms": 1.026,
+        "planning_median_ms": 0.255,
+        "actual_rows": 20,
+        "scan_types": [
+          "Seq Scan (dim_product)",
+          "Seq Scan (fact_sales)"
+        ],
+        "shared_hit": 5893,
+        "shared_read": 14440,
+        "first_run": {
+          "execution_ms": 40.738,
+          "shared_read": 15208,
+          "shared_hit": 5125
+        },
+        "plan_text": "Sort  (cost=29029.22..29029.40 rows=71 width=55) (actual time=36.257..38.181 rows=20 loops=1)\n  Sort Key: (sum(f.net_sales_amount)) DESC, p.category_name\n  Sort Method: quicksort  Memory: 26kB\n  Buffers: shared hit=5989 read=14344\n  I/O Timings: shared read=15.550\n  ->  Finalize GroupAggregate  (cost=29008.16..29027.04 rows=71 width=55) (actual time=36.181..38.163 rows=20 loops=1)\n        Group Key: p.department_name, p.category_name\n        Buffers: shared hit=5989 read=14344\n        I/O Timings: shared read=15.550\n        ->  Gather Merge  (cost=29008.16..29024.73 rows=142 width=55) (actual time=36.168..38.106 rows=60 loops=1)\n              Workers Planned: 2\n              Workers Launched: 2\n              Buffers: shared hit=5989 read=14344\n              I/O Timings: shared read=15.550\n              ->  Sort  (cost=28008.14..28008.32 rows=71 width=55) (actual time=33.594..33.597 rows=20 loops=3)\n                    Sort Key: p.department_name, p.category_name\n                    Sort Method: quicksort  Memory: 27kB\n                    Buffers: shared hit=5989 read=14344\n                    I/O Timings: shared read=15.550\n                    Worker 0:  Sort Method: quicksort  Memory: 27kB\n                    Worker 1:  Sort Method: quicksort  Memory: 27kB\n                    ->  Partial HashAggregate  (cost=28005.07..28005.96 rows=71 width=55) (actual time=33.550..33.556 rows=20 loops=3)\n                          Group Key: p.department_name, p.category_name\n                          Batches: 1  Memory Usage: 32kB\n                          Buffers: shared hit=5971 read=14344\n                          I/O Timings: shared read=15.550\n                          Worker 0:  Batches: 1  Memory Usage: 32kB\n                          Worker 1:  Batches: 1  Memory Usage: 32kB\n                          ->  Hash Join  (cost=47.93..27740.99 rows=35211 width=29) (actual time=19.164..28.753 rows=30893 loops=3)\n                                Hash Cond: (f.product_key = p.product_key)\n                                Buffers: shared hit=5971 read=14344\n                                I/O Timings: shared read=15.550\n                                ->  Parallel Seq Scan on fact_sales f  (cost=0.00..27600.07 rows=35211 width=14) (actual time=18.869..24.963 rows=30893 loops=3)\n                                      Filter: ((order_date_key >= 20260101) AND (order_date_key <= 20260331) AND (status_code = 'DELIVERED'::text))\n                                      Rows Removed by Filter: 307990\n                                      Buffers: shared hit=5843 read=14344\n                                      I/O Timings: shared read=15.550\n                                ->  Hash  (cost=39.08..39.08 rows=708 width=31) (actual time=0.204..0.204 rows=708 loops=3)\n                                      Buckets: 1024  Batches: 1  Memory Usage: 55kB\n                                      Buffers: shared hit=96\n                                      ->  Seq Scan on dim_product p  (cost=0.00..39.08 rows=708 width=31) (actual time=0.026..0.091 rows=708 loops=3)\n                                            Buffers: shared hit=96\nPlanning:\n  Buffers: shared hit=9\nPlanning Time: 0.234 ms\nExecution Time: 38.281 ms"
+      },
+      "optimized": {
+        "sql": "SELECT p.department_name, p.category_name, sum(f.net_sales_amount) AS revenue\nFROM bench.fact_sales f\nJOIN bench.dim_product p ON p.product_key = f.product_key\nWHERE f.order_date_key BETWEEN 20260101 AND 20260331 AND f.status_code = 'DELIVERED'\nGROUP BY p.department_name, p.category_name\nORDER BY revenue DESC, p.category_name",
+        "runs_ms": [
+          15.412,
+          15.506,
+          15.596,
+          15.275,
+          15.69,
+          15.51,
+          15.362
+        ],
+        "median_ms": 15.506,
+        "min_ms": 15.275,
+        "max_ms": 15.69,
+        "p90_ms": 15.596,
+        "stdev_ms": 0.141,
+        "planning_median_ms": 0.263,
+        "actual_rows": 20,
+        "scan_types": [
+          "Index Only Scan (fact_sales)",
+          "Seq Scan (dim_product)"
+        ],
+        "shared_hit": 790,
+        "shared_read": 0,
+        "first_run": {
+          "execution_ms": 17.073,
+          "shared_read": 642,
+          "shared_hit": 149
+        },
+        "plan_text": "Sort  (cost=5475.70..5475.88 rows=71 width=55) (actual time=13.686..15.471 rows=20 loops=1)\n  Sort Key: (sum(f.net_sales_amount)) DESC, p.category_name\n  Sort Method: quicksort  Memory: 26kB\n  Buffers: shared hit=790\n  ->  Finalize GroupAggregate  (cost=5454.64..5473.52 rows=71 width=55) (actual time=13.615..15.453 rows=20 loops=1)\n        Group Key: p.department_name, p.category_name\n        Buffers: shared hit=790\n        ->  Gather Merge  (cost=5454.64..5471.21 rows=142 width=55) (actual time=13.604..15.400 rows=60 loops=1)\n              Workers Planned: 2\n              Workers Launched: 2\n              Buffers: shared hit=790\n              ->  Sort  (cost=4454.62..4454.79 rows=71 width=55) (actual time=11.140..11.143 rows=20 loops=3)\n                    Sort Key: p.department_name, p.category_name\n                    Sort Method: quicksort  Memory: 27kB\n                    Buffers: shared hit=790\n                    Worker 0:  Sort Method: quicksort  Memory: 27kB\n                    Worker 1:  Sort Method: quicksort  Memory: 27kB\n                    ->  Partial HashAggregate  (cost=4451.55..4452.43 rows=71 width=55) (actual time=11.095..11.100 rows=20 loops=3)\n                          Group Key: p.department_name, p.category_name\n                          Batches: 1  Memory Usage: 32kB\n                          Buffers: shared hit=772\n                          Worker 0:  Batches: 1  Memory Usage: 32kB\n                          Worker 1:  Batches: 1  Memory Usage: 32kB\n                          ->  Hash Join  (cost=48.35..4177.53 rows=36535 width=29) (actual time=0.267..6.257 rows=30893 loops=3)\n                                Hash Cond: (f.product_key = p.product_key)\n                                Buffers: shared hit=772\n                                ->  Parallel Index Only Scan using bx_fact_date_status on fact_sales f  (cost=0.42..4033.12 rows=36535 width=14) (actual time=0.020..3.139 rows=30893 loops=3)\n                                      Index Cond: ((order_date_key >= 20260101) AND (order_date_key <= 20260331) AND (status_code = 'DELIVERED'::text))\n                                      Heap Fetches: 0\n                                      Buffers: shared hit=644\n                                ->  Hash  (cost=39.08..39.08 rows=708 width=31) (actual time=0.207..0.207 rows=708 loops=3)\n                                      Buckets: 1024  Batches: 1  Memory Usage: 55kB\n                                      Buffers: shared hit=96\n                                      ->  Seq Scan on dim_product p  (cost=0.00..39.08 rows=708 width=31) (actual time=0.016..0.087 rows=708 loops=3)\n                                            Buffers: shared hit=96\nPlanning:\n  Buffers: shared hit=9\nPlanning Time: 0.270 ms\nExecution Time: 15.593 ms"
+      },
+      "indexes": [
+        {
+          "index": "bench.bx_fact_date_status",
+          "definition": "CREATE INDEX bx_fact_date_status ON bench.fact_sales USING btree (order_date_key, status_code) INCLUDE (product_key, net_sales_amount)",
+          "size": "49 MB",
+          "bytes": 50937856
+        }
+      ],
+      "speedup": 2.54,
+      "results_equal": true,
+      "result_rows": 20,
+      "explanation": "Median 39.31 ms -> 15.51 ms (2.5x). Baseline plan: Seq Scan (dim_product), Seq Scan (fact_sales); optimized plan: Index Only Scan (fact_sales), Seq Scan (dim_product). Buffers touched (hit+read): 20,333 -> 790. A quarter is roughly a tenth of the table. The covering index removes most I/O (compare the buffer counts) but ~100k qualifying rows still have to be joined to products and aggregated, so the gain is far smaller than for selective lookups and varies between runs depending on whether the planner parallelises the baseline scan (1.2x-2.5x observed across repeated runs on 2026-12-15).",
+      "cold": "first (warm-up) execution: baseline 40.738 ms with 15208 blocks read from outside shared_buffers; optimized 17.073 ms with 642 blocks read."
+    },
+    {
+      "id": "B4",
+      "title": "Regional sales by month (full history)",
+      "workload": "Recognized revenue per region per month over the whole history \u2014 a dashboard-style aggregate.",
+      "optimization": "Pre-aggregated materialized view (month x region), refreshed after each load; the query reads it.",
+      "baseline": {
+        "sql": "SELECT d.month_start, r.region_name, sum(f.net_sales_amount) AS revenue\nFROM bench.fact_sales f\nJOIN bench.dim_date d ON d.date_key = f.order_date_key\nJOIN bench.dim_region r ON r.region_key = f.region_key\nWHERE f.status_code = 'DELIVERED'\nGROUP BY d.month_start, r.region_name\nORDER BY d.month_start, r.region_name",
+        "runs_ms": [
+          144.931,
+          142.818,
+          141.91,
+          139.937,
+          140.281,
+          135.458,
+          181.965
+        ],
+        "median_ms": 141.91,
+        "min_ms": 135.458,
+        "max_ms": 181.965,
+        "p90_ms": 144.931,
+        "stdev_ms": 15.801,
+        "planning_median_ms": 0.204,
+        "actual_rows": 180,
+        "scan_types": [
+          "Seq Scan (dim_date)",
+          "Seq Scan (dim_region)",
+          "Seq Scan (fact_sales)"
+        ],
+        "shared_hit": 7222,
+        "shared_read": 13256,
+        "first_run": {
+          "execution_ms": 156.725,
+          "shared_read": 14024,
+          "shared_hit": 6454
+        },
+        "plan_text": "Finalize GroupAggregate  (cost=31671.80..31882.35 rows=792 width=42) (actual time=146.911..149.337 rows=180 loops=1)\n  Group Key: d.month_start, r.region_name\n  Buffers: shared hit=7318 read=13160\n  I/O Timings: shared read=27.660\n  ->  Gather Merge  (cost=31671.80..31856.61 rows=1584 width=42) (actual time=146.883..148.925 rows=540 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=7318 read=13160\n        I/O Timings: shared read=27.660\n        ->  Sort  (cost=30671.77..30673.75 rows=792 width=42) (actual time=144.061..144.071 rows=180 loops=3)\n              Sort Key: d.month_start, r.region_name\n              Sort Method: quicksort  Memory: 43kB\n              Buffers: shared hit=7318 read=13160\n              I/O Timings: shared read=27.660\n              Worker 0:  Sort Method: quicksort  Memory: 43kB\n              Worker 1:  Sort Method: quicksort  Memory: 43kB\n              ->  Partial HashAggregate  (cost=30623.74..30633.64 rows=792 width=42) (actual time=143.906..143.954 rows=180 loops=3)\n                    Group Key: d.month_start, r.region_name\n                    Batches: 1  Memory Usage: 169kB\n                    Buffers: shared hit=7282 read=13160\n                    I/O Timings: shared read=27.660\n                    Worker 0:  Batches: 1  Memory Usage: 169kB\n                    Worker 1:  Batches: 1  Memory Usage: 169kB\n                    ->  Hash Join  (cost=155.85..27814.08 rows=374621 width=16) (actual time=0.897..103.336 rows=299733 loops=3)\n                          Hash Cond: (f.region_key = r.region_key)\n                          Buffers: shared hit=7282 read=13160\n                          I/O Timings: shared read=27.660\n                          ->  Hash Join  (cost=154.41..26620.87 rows=374621 width=12) (actual time=0.837..76.658 rows=299733 loops=3)\n                                Hash Cond: (f.order_date_key = d.date_key)\n                                Buffers: shared hit=7249 read=13160\n                                I/O Timings: shared read=27.660\n                                ->  Parallel Seq Scan on fact_sales f  (cost=0.00..25482.05 rows=374621 width=12) (actual time=0.015..42.535 rows=299733 loops=3)\n                                      Filter: (status_code = 'DELIVERED'::text)\n                                      Rows Removed by Filter: 39150\n                                      Buffers: shared hit=7027 read=13160\n                                      I/O Timings: shared read=27.660\n                                ->  Hash  (cost=104.18..104.18 rows=4018 width=8) (actual time=0.774..0.775 rows=4018 loops=3)\n                                      Buckets: 4096  Batches: 1  Memory Usage: 189kB\n                                      Buffers: shared hit=192\n                                      ->  Seq Scan on dim_date d  (cost=0.00..104.18 rows=4018 width=8) (actual time=0.007..0.405 rows=4018 loops=3)\n                                            Buffers: shared hit=192\n                          ->  Hash  (cost=1.20..1.20 rows=20 width=8) (actual time=0.021..0.022 rows=20 loops=3)\n                                Buckets: 1024  Batches: 1  Memory Usage: 9kB\n                                Buffers: shared hit=3\n                                ->  Seq Scan on dim_region r  (cost=0.00..1.20 rows=20 width=8) (actual time=0.013..0.014 rows=20 loops=3)\n                                      Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=4\nPlanning Time: 0.203 ms\nExecution Time: 149.565 ms"
+      },
+      "optimized": {
+        "sql": "SELECT month_start, region_name, revenue\nFROM bench.mv_region_month\nORDER BY month_start, region_name",
+        "runs_ms": [
+          0.059,
+          0.065,
+          0.06,
+          0.077,
+          0.061,
+          0.061,
+          0.06
+        ],
+        "median_ms": 0.061,
+        "min_ms": 0.059,
+        "max_ms": 0.077,
+        "p90_ms": 0.065,
+        "stdev_ms": 0.006,
+        "planning_median_ms": 0.018,
+        "actual_rows": 180,
+        "scan_types": [
+          "Seq Scan (mv_region_month)"
+        ],
+        "shared_hit": 2,
+        "shared_read": 0,
+        "first_run": {
+          "execution_ms": 0.061,
+          "shared_read": 0,
+          "shared_hit": 2
+        },
+        "plan_text": "Sort  (cost=10.54..10.99 rows=180 width=17) (actual time=0.038..0.043 rows=180 loops=1)\n  Sort Key: month_start, region_name\n  Sort Method: quicksort  Memory: 33kB\n  Buffers: shared hit=2\n  ->  Seq Scan on mv_region_month  (cost=0.00..3.80 rows=180 width=17) (actual time=0.003..0.009 rows=180 loops=1)\n        Buffers: shared hit=2\nPlanning Time: 0.018 ms\nExecution Time: 0.062 ms"
+      },
+      "indexes": [
+        {
+          "index": "bench.bx_mv_region_month",
+          "definition": "CREATE UNIQUE INDEX bx_mv_region_month ON bench.mv_region_month USING btree (month_start, region_name)",
+          "size": "16 kB",
+          "bytes": 16384
+        }
+      ],
+      "speedup": 2326.39,
+      "results_equal": true,
+      "result_rows": 180,
+      "explanation": "Median 141.91 ms -> 0.06 ms (2326.4x). Baseline plan: Seq Scan (dim_date), Seq Scan (dim_region), Seq Scan (fact_sales); optimized plan: Seq Scan (mv_region_month). Buffers touched (hit+read): 20,478 -> 2. The baseline must read and aggregate every delivered fact row on each request; the materialized view stores the few hundred result rows, so reading it is near-constant time. The cost moves to refresh time after each load and the data is only as fresh as the last refresh (the warehouse refreshes marts inside the publish transaction).",
+      "cold": "first (warm-up) execution: baseline 156.725 ms with 14024 blocks read from outside shared_buffers; optimized 0.061 ms with 0 blocks read."
+    },
+    {
+      "id": "B5",
+      "title": "Monthly report: non-sargable predicate vs rewritten range",
+      "workload": "Orders and revenue for June 2026. Baseline filters with a function applied to the timestamp column.",
+      "optimization": "Query rewrite to a sargable range on order_date_key (uses the B1 index) instead of date_trunc(...) = constant, which no plain index on order_ts can serve.",
+      "baseline": {
+        "sql": "SELECT count(DISTINCT f.order_id) AS orders, sum(f.net_sales_amount) AS revenue\nFROM bench.fact_sales f\nWHERE date_trunc('month', f.order_ts AT TIME ZONE 'Asia/Kolkata') = DATE '2026-06-01'\n  AND f.status_code = 'DELIVERED'",
+        "runs_ms": [
+          114.132,
+          106.342,
+          101.422,
+          106.025,
+          103.846,
+          103.51,
+          110.171
+        ],
+        "median_ms": 106.025,
+        "min_ms": 101.422,
+        "max_ms": 114.132,
+        "p90_ms": 110.171,
+        "stdev_ms": 4.354,
+        "planning_median_ms": 0.06,
+        "actual_rows": 1,
+        "scan_types": [
+          "Seq Scan (fact_sales)"
+        ],
+        "shared_hit": 8329,
+        "shared_read": 11976,
+        "first_run": {
+          "execution_ms": 124.554,
+          "shared_read": 12744,
+          "shared_hit": 7561
+        },
+        "plan_text": "Aggregate  (cost=30307.64..30307.65 rows=1 width=40) (actual time=108.511..109.587 rows=1 loops=1)\n  Buffers: shared hit=8425 read=11880\n  I/O Timings: shared read=16.751\n  ->  Gather Merge  (cost=29761.04..30285.14 rows=4500 width=19) (actual time=98.890..106.468 rows=29580 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=8425 read=11880\n        I/O Timings: shared read=16.751\n        ->  Sort  (cost=28761.01..28765.70 rows=1875 width=19) (actual time=96.609..96.892 rows=9860 loops=3)\n              Sort Key: order_id\n              Sort Method: quicksort  Memory: 846kB\n              Buffers: shared hit=8425 read=11880\n              I/O Timings: shared read=16.751\n              Worker 0:  Sort Method: quicksort  Memory: 839kB\n              Worker 1:  Sort Method: quicksort  Memory: 855kB\n              ->  Parallel Seq Scan on fact_sales f  (cost=0.00..28659.08 rows=1875 width=19) (actual time=86.046..89.696 rows=9860 loops=3)\n                    Filter: ((status_code = 'DELIVERED'::text) AND (date_trunc('month'::text, (order_ts AT TIME ZONE 'Asia/Kolkata'::text)) = '2026-06-01'::date))\n                    Rows Removed by Filter: 329023\n                    Buffers: shared hit=8307 read=11880\n                    I/O Timings: shared read=16.751\nPlanning Time: 0.073 ms\nExecution Time: 109.687 ms"
+      },
+      "optimized": {
+        "sql": "SELECT count(DISTINCT f.order_id) AS orders, sum(f.net_sales_amount) AS revenue\nFROM bench.fact_sales f\nWHERE f.order_date_key BETWEEN 20260601 AND 20260630\n  AND f.status_code = 'DELIVERED'",
+        "runs_ms": [
+          27.938,
+          27.844,
+          28.284,
+          28.258,
+          27.74,
+          27.804,
+          27.688
+        ],
+        "median_ms": 27.844,
+        "min_ms": 27.688,
+        "max_ms": 28.284,
+        "p90_ms": 28.258,
+        "stdev_ms": 0.242,
+        "planning_median_ms": 0.111,
+        "actual_rows": 1,
+        "scan_types": [
+          "Index Only Scan (fact_sales)"
+        ],
+        "shared_hit": 290,
+        "shared_read": 0,
+        "first_run": {
+          "execution_ms": 28.844,
+          "shared_read": 287,
+          "shared_hit": 3
+        },
+        "plan_text": "Aggregate  (cost=4702.42..4702.43 rows=1 width=40) (actual time=28.301..28.302 rows=1 loops=1)\n  Buffers: shared hit=290\n  ->  Sort  (cost=4455.24..4537.63 rows=32957 width=19) (actual time=24.680..25.483 rows=29580 loops=1)\n        Sort Key: order_id\n        Sort Method: quicksort  Memory: 2155kB\n        Buffers: shared hit=290\n        ->  Index Only Scan using bx_fact_date on fact_sales f  (cost=0.42..1982.10 rows=32957 width=19) (actual time=0.013..3.741 rows=29580 loops=1)\n              Index Cond: ((order_date_key >= 20260601) AND (order_date_key <= 20260630))\n              Filter: (status_code = 'DELIVERED'::text)\n              Rows Removed by Filter: 8100\n              Heap Fetches: 0\n              Buffers: shared hit=290\nPlanning:\n  Buffers: shared hit=4\nPlanning Time: 0.109 ms\nExecution Time: 28.466 ms"
+      },
+      "indexes": [
+        {
+          "index": "bench.bx_fact_date",
+          "definition": "CREATE INDEX bx_fact_date ON bench.fact_sales USING btree (order_date_key) INCLUDE (status_code, net_sales_amount, quantity, order_id)",
+          "size": "61 MB",
+          "bytes": 63897600
+        }
+      ],
+      "speedup": 3.81,
+      "results_equal": true,
+      "result_rows": 1,
+      "explanation": "Median 106.03 ms -> 27.84 ms (3.8x). Baseline plan: Seq Scan (fact_sales); optimized plan: Index Only Scan (fact_sales). Buffers touched (hit+read): 20,305 -> 290. Wrapping the column in date_trunc(... AT TIME ZONE ...) makes the predicate non-sargable, so even with an index the planner can only scan everything and evaluate the expression per row. Rewriting to a range on the date key lets the same index be used. The baseline is measured with the index already present (created before the baseline here) to isolate the effect of the rewrite.",
+      "cold": "first (warm-up) execution: baseline 124.554 ms with 12744 blocks read from outside shared_buffers; optimized 28.844 ms with 287 blocks read."
+    }
+  ],
+  "limitations": [
+    "The bench fact table is the 101,665-row warehouse fact replicated 10x (1,016,650 rows); replicas share dates and dimension keys, so value distributions are not independent.",
+    "Timings are warm-cache medians on a shared laptop running other containers; absolute numbers are machine-specific and only the before/after comparison on the same machine is meaningful.",
+    "The OS page cache is not flushed between runs; 'first run' numbers reflect shared_buffers misses only.",
+    "Each benchmark starts from the clean heap and drops its own index/materialized view afterwards. Write-side costs of extra indexes (slower loads, more storage) are not measured here.",
+    "JIT is disabled for the session to avoid compilation noise; parallel query uses server defaults."
+  ]
+}

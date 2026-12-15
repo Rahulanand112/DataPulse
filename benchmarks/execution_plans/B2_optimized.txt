@@ -1,0 +1,25 @@
+Sort  (cost=782.56..782.82 rows=105 width=76) (actual time=9.635..9.832 rows=6080 loops=1)
+  Sort Key: f.order_ts DESC, f.order_item_id
+  Sort Method: quicksort  Memory: 851kB
+  Buffers: shared hit=18648
+  ->  Nested Loop  (cost=6.51..779.03 rows=105 width=76) (actual time=0.145..5.329 rows=6080 loops=1)
+        Buffers: shared hit=18648
+        ->  Nested Loop  (cost=6.24..748.30 rows=105 width=62) (actual time=0.138..1.516 rows=6080 loops=1)
+              Buffers: shared hit=408
+              ->  Index Scan using bx_dim_customer_id on dim_customer c  (cost=0.29..8.30 rows=1 width=8) (actual time=0.009..0.010 rows=1 loops=1)
+                    Index Cond: (customer_id = 'C002103'::text)
+                    Buffers: shared hit=3
+              ->  Bitmap Heap Scan on fact_sales f  (cost=5.95..738.03 rows=197 width=70) (actual time=0.127..0.911 rows=6080 loops=1)
+                    Recheck Cond: (customer_key = c.customer_key)
+                    Heap Blocks: exact=397
+                    Buffers: shared hit=405
+                    ->  Bitmap Index Scan on bx_fact_customer  (cost=0.00..5.90 rows=197 width=0) (actual time=0.095..0.096 rows=6080 loops=1)
+                          Index Cond: (customer_key = c.customer_key)
+                          Buffers: shared hit=8
+        ->  Index Scan using dim_product_pkey on dim_product p  (cost=0.28..0.29 rows=1 width=30) (actual time=0.000..0.000 rows=1 loops=6080)
+              Index Cond: (product_key = f.product_key)
+              Buffers: shared hit=18240
+Planning:
+  Buffers: shared hit=20
+Planning Time: 0.317 ms
+Execution Time: 10.207 ms

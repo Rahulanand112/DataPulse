@@ -1,0 +1,22 @@
+Aggregate  (cost=30307.64..30307.65 rows=1 width=40) (actual time=108.511..109.587 rows=1 loops=1)
+  Buffers: shared hit=8425 read=11880
+  I/O Timings: shared read=16.751
+  ->  Gather Merge  (cost=29761.04..30285.14 rows=4500 width=19) (actual time=98.890..106.468 rows=29580 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=8425 read=11880
+        I/O Timings: shared read=16.751
+        ->  Sort  (cost=28761.01..28765.70 rows=1875 width=19) (actual time=96.609..96.892 rows=9860 loops=3)
+              Sort Key: order_id
+              Sort Method: quicksort  Memory: 846kB
+              Buffers: shared hit=8425 read=11880
+              I/O Timings: shared read=16.751
+              Worker 0:  Sort Method: quicksort  Memory: 839kB
+              Worker 1:  Sort Method: quicksort  Memory: 855kB
+              ->  Parallel Seq Scan on fact_sales f  (cost=0.00..28659.08 rows=1875 width=19) (actual time=86.046..89.696 rows=9860 loops=3)
+                    Filter: ((status_code = 'DELIVERED'::text) AND (date_trunc('month'::text, (order_ts AT TIME ZONE 'Asia/Kolkata'::text)) = '2026-06-01'::date))
+                    Rows Removed by Filter: 329023
+                    Buffers: shared hit=8307 read=11880
+                    I/O Timings: shared read=16.751
+Planning Time: 0.073 ms
+Execution Time: 109.687 ms

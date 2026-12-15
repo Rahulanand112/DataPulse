@@ -1,0 +1,39 @@
+Sort  (cost=5475.70..5475.88 rows=71 width=55) (actual time=13.686..15.471 rows=20 loops=1)
+  Sort Key: (sum(f.net_sales_amount)) DESC, p.category_name
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=790
+  ->  Finalize GroupAggregate  (cost=5454.64..5473.52 rows=71 width=55) (actual time=13.615..15.453 rows=20 loops=1)
+        Group Key: p.department_name, p.category_name
+        Buffers: shared hit=790
+        ->  Gather Merge  (cost=5454.64..5471.21 rows=142 width=55) (actual time=13.604..15.400 rows=60 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=790
+              ->  Sort  (cost=4454.62..4454.79 rows=71 width=55) (actual time=11.140..11.143 rows=20 loops=3)
+                    Sort Key: p.department_name, p.category_name
+                    Sort Method: quicksort  Memory: 27kB
+                    Buffers: shared hit=790
+                    Worker 0:  Sort Method: quicksort  Memory: 27kB
+                    Worker 1:  Sort Method: quicksort  Memory: 27kB
+                    ->  Partial HashAggregate  (cost=4451.55..4452.43 rows=71 width=55) (actual time=11.095..11.100 rows=20 loops=3)
+                          Group Key: p.department_name, p.category_name
+                          Batches: 1  Memory Usage: 32kB
+                          Buffers: shared hit=772
+                          Worker 0:  Batches: 1  Memory Usage: 32kB
+                          Worker 1:  Batches: 1  Memory Usage: 32kB
+                          ->  Hash Join  (cost=48.35..4177.53 rows=36535 width=29) (actual time=0.267..6.257 rows=30893 loops=3)
+                                Hash Cond: (f.product_key = p.product_key)
+                                Buffers: shared hit=772
+                                ->  Parallel Index Only Scan using bx_fact_date_status on fact_sales f  (cost=0.42..4033.12 rows=36535 width=14) (actual time=0.020..3.139 rows=30893 loops=3)
+                                      Index Cond: ((order_date_key >= 20260101) AND (order_date_key <= 20260331) AND (status_code = 'DELIVERED'::text))
+                                      Heap Fetches: 0
+                                      Buffers: shared hit=644
+                                ->  Hash  (cost=39.08..39.08 rows=708 width=31) (actual time=0.207..0.207 rows=708 loops=3)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 55kB
+                                      Buffers: shared hit=96
+                                      ->  Seq Scan on dim_product p  (cost=0.00..39.08 rows=708 width=31) (actual time=0.016..0.087 rows=708 loops=3)
+                                            Buffers: shared hit=96
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.270 ms
+Execution Time: 15.593 ms

@@ -1,0 +1,6 @@
+channel_code,channel_name,channel_category,updated_at
+APP,Mobile App,Online,2021-01-01T09:00:00+05:30
+WEB,Website,Online,2021-01-01T09:00:00+05:30
+MKT,Partner Marketplace,Marketplace,2021-01-01T09:00:00+05:30
+STORE,Retail Store,Offline,2021-01-01T09:00:00+05:30
+CALL,Call Centre,Offline,2021-01-01T09:00:00+05:30

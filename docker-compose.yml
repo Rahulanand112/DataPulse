@@ -1,0 +1,87 @@
+# DataPulse local stack. All published ports are bound to 127.0.0.1 (never exposed publicly).
+#   docker compose up -d db                     # PostgreSQL only
+#   docker compose run --rm etl datapulse demo  # init schema + generate data + load all batches
+#   docker compose up -d dashboard              # Streamlit on http://127.0.0.1:8501
+name: datapulse
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: datapulse-app:1.0.0
+  env_file: .env
+  environment:
+    DATAPULSE_DB_HOST: db
+    DATAPULSE_DB_PORT: "5432"
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16.6-alpine
+    container_name: datapulse-db
+    environment:
+      POSTGRES_USER: ${DATAPULSE_ADMIN_USER:?set DATAPULSE_ADMIN_USER in .env}
+      POSTGRES_PASSWORD: ${DATAPULSE_ADMIN_PASSWORD:?set DATAPULSE_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: ${DATAPULSE_DB_NAME:-datapulse}
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - track_io_timing=on
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+    ports:
+      - "127.0.0.1:${DATAPULSE_DB_PORT:-55432}:5432"
+    volumes:
+      - datapulse_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  etl:
+    <<: *app
+    container_name: datapulse-etl
+    profiles: ["etl"]
+    command: ["datapulse", "demo"]
+    volumes:
+      - ./data:/app/data
+      - ./benchmarks:/app/benchmarks
+      - ./docs/evidence:/app/docs/evidence
+    restart: "no"
+
+  dashboard:
+    <<: *app
+    container_name: datapulse-dashboard
+    command:
+      - streamlit
+      - run
+      - dashboard/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+    ports:
+      - "127.0.0.1:${DATAPULSE_DASHBOARD_PORT:-8501}:8501"
+    volumes:
+      - ./benchmarks:/app/benchmarks:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  datapulse_pgdata:
+    name: datapulse_pgdata

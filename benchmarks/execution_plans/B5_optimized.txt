@@ -1,0 +1,16 @@
+Aggregate  (cost=4702.42..4702.43 rows=1 width=40) (actual time=28.301..28.302 rows=1 loops=1)
+  Buffers: shared hit=290
+  ->  Sort  (cost=4455.24..4537.63 rows=32957 width=19) (actual time=24.680..25.483 rows=29580 loops=1)
+        Sort Key: order_id
+        Sort Method: quicksort  Memory: 2155kB
+        Buffers: shared hit=290
+        ->  Index Only Scan using bx_fact_date on fact_sales f  (cost=0.42..1982.10 rows=32957 width=19) (actual time=0.013..3.741 rows=29580 loops=1)
+              Index Cond: ((order_date_key >= 20260601) AND (order_date_key <= 20260630))
+              Filter: (status_code = 'DELIVERED'::text)
+              Rows Removed by Filter: 8100
+              Heap Fetches: 0
+              Buffers: shared hit=290
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.109 ms
+Execution Time: 28.466 ms

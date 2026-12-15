@@ -1,0 +1,11 @@
+state_code,state_name,region_name,country,updated_at
+DL,Delhi,North,India,2021-01-01T09:00:00+05:30
+HR,Haryana,North,India,2021-01-01T09:00:00+05:30
+PB,Punjab,North,India,2021-01-01T09:00:00+05:30
+UP,Uttar Pradesh,North,India,2021-01-01T09:00:00+05:30
+RJ,Rajasthan,North,India,2021-01-01T09:00:00+05:30
+KA,Karnataka,South,India,2021-01-01T09:00:00+05:30
+TN,Tamil Nadu,South,India,2021-01-01T09:00:00+05:30
+KL,Kerala,South,India,2021-01-01T09:00:00+05:30
+TG,Telangana,South,India,2021-01-01T09:00:00+05:30
+AP,Andhra Pradesh,South,India,2021-01-01T09:00:00+05:30

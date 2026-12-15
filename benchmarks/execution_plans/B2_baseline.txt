@@ -1,0 +1,36 @@
+Gather Merge  (cost=26990.79..27001.06 rows=88 width=76) (actual time=43.344..45.621 rows=6080 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=23655 read=15872
+  I/O Timings: shared read=17.027
+  ->  Sort  (cost=25990.77..25990.88 rows=44 width=76) (actual time=41.112..41.185 rows=2027 loops=3)
+        Sort Key: f.order_ts DESC, f.order_item_id
+        Sort Method: quicksort  Memory: 360kB
+        Buffers: shared hit=23655 read=15872
+        I/O Timings: shared read=17.027
+        Worker 0:  Sort Method: quicksort  Memory: 254kB
+        Worker 1:  Sort Method: quicksort  Memory: 238kB
+        ->  Nested Loop  (cost=441.47..25989.57 rows=44 width=76) (actual time=1.341..39.572 rows=2027 loops=3)
+              Buffers: shared hit=23619 read=15872
+              I/O Timings: shared read=17.027
+              ->  Hash Join  (cost=441.20..25976.69 rows=44 width=62) (actual time=1.324..38.160 rows=2027 loops=3)
+                    Hash Cond: (f.customer_key = c.customer_key)
+                    Buffers: shared hit=5377 read=15872
+                    I/O Timings: shared read=17.027
+                    ->  Parallel Seq Scan on fact_sales f  (cost=0.00..24423.04 rows=423604 width=70) (actual time=0.013..20.783 rows=338883 loops=3)
+                          Buffers: shared hit=4315 read=15872
+                          I/O Timings: shared read=17.027
+                    ->  Hash  (cost=441.19..441.19 rows=1 width=8) (actual time=0.598..0.598 rows=1 loops=3)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=960
+                          ->  Seq Scan on dim_customer c  (cost=0.00..441.19 rows=1 width=8) (actual time=0.125..0.593 rows=1 loops=3)
+                                Filter: (customer_id = 'C002103'::text)
+                                Rows Removed by Filter: 9694
+                                Buffers: shared hit=960
+              ->  Index Scan using dim_product_pkey on dim_product p  (cost=0.28..0.29 rows=1 width=30) (actual time=0.001..0.001 rows=1 loops=6080)
+                    Index Cond: (product_key = f.product_key)
+                    Buffers: shared hit=18242
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.277 ms
+Execution Time: 45.996 ms

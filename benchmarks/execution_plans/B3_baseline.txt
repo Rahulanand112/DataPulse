@@ -1,0 +1,46 @@
+Sort  (cost=29029.22..29029.40 rows=71 width=55) (actual time=36.257..38.181 rows=20 loops=1)
+  Sort Key: (sum(f.net_sales_amount)) DESC, p.category_name
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=5989 read=14344
+  I/O Timings: shared read=15.550
+  ->  Finalize GroupAggregate  (cost=29008.16..29027.04 rows=71 width=55) (actual time=36.181..38.163 rows=20 loops=1)
+        Group Key: p.department_name, p.category_name
+        Buffers: shared hit=5989 read=14344
+        I/O Timings: shared read=15.550
+        ->  Gather Merge  (cost=29008.16..29024.73 rows=142 width=55) (actual time=36.168..38.106 rows=60 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=5989 read=14344
+              I/O Timings: shared read=15.550
+              ->  Sort  (cost=28008.14..28008.32 rows=71 width=55) (actual time=33.594..33.597 rows=20 loops=3)
+                    Sort Key: p.department_name, p.category_name
+                    Sort Method: quicksort  Memory: 27kB
+                    Buffers: shared hit=5989 read=14344
+                    I/O Timings: shared read=15.550
+                    Worker 0:  Sort Method: quicksort  Memory: 27kB
+                    Worker 1:  Sort Method: quicksort  Memory: 27kB
+                    ->  Partial HashAggregate  (cost=28005.07..28005.96 rows=71 width=55) (actual time=33.550..33.556 rows=20 loops=3)
+                          Group Key: p.department_name, p.category_name
+                          Batches: 1  Memory Usage: 32kB
+                          Buffers: shared hit=5971 read=14344
+                          I/O Timings: shared read=15.550
+                          Worker 0:  Batches: 1  Memory Usage: 32kB
+                          Worker 1:  Batches: 1  Memory Usage: 32kB
+                          ->  Hash Join  (cost=47.93..27740.99 rows=35211 width=29) (actual time=19.164..28.753 rows=30893 loops=3)
+                                Hash Cond: (f.product_key = p.product_key)
+                                Buffers: shared hit=5971 read=14344
+                                I/O Timings: shared read=15.550
+                                ->  Parallel Seq Scan on fact_sales f  (cost=0.00..27600.07 rows=35211 width=14) (actual time=18.869..24.963 rows=30893 loops=3)
+                                      Filter: ((order_date_key >= 20260101) AND (order_date_key <= 20260331) AND (status_code = 'DELIVERED'::text))
+                                      Rows Removed by Filter: 307990
+                                      Buffers: shared hit=5843 read=14344
+                                      I/O Timings: shared read=15.550
+                                ->  Hash  (cost=39.08..39.08 rows=708 width=31) (actual time=0.204..0.204 rows=708 loops=3)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 55kB
+                                      Buffers: shared hit=96
+                                      ->  Seq Scan on dim_product p  (cost=0.00..39.08 rows=708 width=31) (actual time=0.026..0.091 rows=708 loops=3)
+                                            Buffers: shared hit=96
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.234 ms
+Execution Time: 38.281 ms

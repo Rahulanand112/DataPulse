@@ -1,0 +1,714 @@
+{
+  "generated_at": "2026-12-15T15:45:07+00:00",
+  "profile": "small",
+  "seed": 42,
+  "database": "datapulse_evidence",
+  "steps": [
+    {
+      "step": "1. initial load (batch 1)",
+      "expectation": "SUCCEEDED; facts inserted",
+      "snapshot": {
+        "fact_rows": 3241,
+        "distinct_order_items": 3241,
+        "distinct_orders": 1526,
+        "customer_versions": 295,
+        "current_customers": 295,
+        "product_versions": 65,
+        "current_products": 65,
+        "recognized_revenue": "17549446.85",
+        "recognized_profit": "4776800.60",
+        "rejected_records": 0,
+        "fact_fingerprint": "fa0d4e35b2e816c6b78363efc37f378e"
+      },
+      "status": "SUCCEEDED",
+      "run_id": 1,
+      "message": "batch small-b001 published",
+      "entity_stats": [
+        {
+          "entity": "customers",
+          "received": 295,
+          "valid": 295,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 295,
+          "updated": 0,
+          "unchanged": 0
+        },
+        {
+          "entity": "products",
+          "received": 65,
+          "valid": 65,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 65,
+          "updated": 0,
+          "unchanged": 0
+        },
+        {
+          "entity": "orders",
+          "received": 1526,
+          "valid": 1526,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 1526,
+          "updated": 0,
+          "unchanged": 0
+        },
+        {
+          "entity": "order_items",
+          "received": 3241,
+          "valid": 3241,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 3241,
+          "updated": 0,
+          "unchanged": 0
+        },
+        {
+          "entity": "dim_customer",
+          "received": 295,
+          "valid": 295,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 295,
+          "updated": 0,
+          "unchanged": 0
+        },
+        {
+          "entity": "dim_product",
+          "received": 65,
+          "valid": 65,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 65,
+          "updated": 0,
+          "unchanged": 0
+        },
+        {
+          "entity": "fact_sales",
+          "received": 3241,
+          "valid": 3241,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 3241,
+          "updated": 0,
+          "unchanged": 0
+        }
+      ]
+    },
+    {
+      "step": "2. replay identical batch 1",
+      "expectation": "SKIPPED; warehouse fingerprint unchanged",
+      "snapshot": {
+        "fact_rows": 3241,
+        "distinct_order_items": 3241,
+        "distinct_orders": 1526,
+        "customer_versions": 295,
+        "current_customers": 295,
+        "product_versions": 65,
+        "current_products": 65,
+        "recognized_revenue": "17549446.85",
+        "recognized_profit": "4776800.60",
+        "rejected_records": 0,
+        "fact_fingerprint": "fa0d4e35b2e816c6b78363efc37f378e"
+      },
+      "status": "SKIPPED",
+      "run_id": 2,
+      "message": "identical batch already published; nothing to do (idempotent replay)",
+      "entity_stats": [],
+      "unchanged_vs_previous": true
+    },
+    {
+      "step": "3. batch 1 id re-sent with different content",
+      "expectation": "REJECTED; nothing written",
+      "snapshot": {
+        "fact_rows": 3241,
+        "distinct_order_items": 3241,
+        "distinct_orders": 1526,
+        "customer_versions": 295,
+        "current_customers": 295,
+        "product_versions": 65,
+        "current_products": 65,
+        "recognized_revenue": "17549446.85",
+        "recognized_profit": "4776800.60",
+        "rejected_records": 0,
+        "fact_fingerprint": "fa0d4e35b2e816c6b78363efc37f378e"
+      },
+      "status": "REJECTED",
+      "run_id": 3,
+      "message": "batch small-b001 was already received with different content (stored checksum b57bd41597f7..., new da88aa3e1930...). Deliver corrections as a new batch_id.",
+      "entity_stats": [],
+      "unchanged_vs_previous": true
+    },
+    {
+      "step": "4. batch 2 while another loader holds the lock",
+      "expectation": "REJECTED by advisory lock; nothing written",
+      "snapshot": {
+        "fact_rows": 3241,
+        "distinct_order_items": 3241,
+        "distinct_orders": 1526,
+        "customer_versions": 295,
+        "current_customers": 295,
+        "product_versions": 65,
+        "current_products": 65,
+        "recognized_revenue": "17549446.85",
+        "recognized_profit": "4776800.60",
+        "rejected_records": 0,
+        "fact_fingerprint": "fa0d4e35b2e816c6b78363efc37f378e"
+      },
+      "status": "REJECTED",
+      "run_id": 4,
+      "message": "Another DataPulse ETL run holds the loader lock; aborting.",
+      "entity_stats": [],
+      "unchanged_vs_previous": true
+    },
+    {
+      "step": "5. batch 2 with injected failure after fact load",
+      "expectation": "FAILED; publish rolled back; failure logged",
+      "snapshot": {
+        "fact_rows": 3241,
+        "distinct_order_items": 3241,
+        "distinct_orders": 1526,
+        "customer_versions": 295,
+        "current_customers": 295,
+        "product_versions": 65,
+        "current_products": 65,
+        "recognized_revenue": "17549446.85",
+        "recognized_profit": "4776800.60",
+        "rejected_records": 0,
+        "fact_fingerprint": "fa0d4e35b2e816c6b78363efc37f378e"
+      },
+      "status": "FAILED",
+      "run_id": 5,
+      "message": "publish rolled back: injected failure after step load_fact_sales",
+      "entity_stats": [
+        {
+          "entity": "customers",
+          "received": 68,
+          "valid": 68,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 52,
+          "updated": 16,
+          "unchanged": 0
+        },
+        {
+          "entity": "products",
+          "received": 23,
+          "valid": 23,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 10,
+          "updated": 13,
+          "unchanged": 0
+        },
+        {
+          "entity": "orders",
+          "received": 211,
+          "valid": 211,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 198,
+          "updated": 13,
+          "unchanged": 0
+        },
+        {
+          "entity": "order_items",
+          "received": 413,
+          "valid": 413,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 411,
+          "updated": 2,
+          "unchanged": 0
+        },
+        {
+          "entity": "dim_customer",
+          "received": 68,
+          "valid": 68,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 52,
+          "updated": 13,
+          "unchanged": 3
+        },
+        {
+          "entity": "dim_product",
+          "received": 23,
+          "valid": 23,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 10,
+          "updated": 13,
+          "unchanged": 0
+        },
+        {
+          "entity": "fact_sales",
+          "received": 443,
+          "valid": 443,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 411,
+          "updated": 32,
+          "unchanged": 0
+        }
+      ],
+      "unchanged_vs_previous": true,
+      "manifest_status_after_failure": "FAILED",
+      "failed_run_logged": {
+        "status": "FAILED",
+        "error_class": "InjectedFailure"
+      }
+    },
+    {
+      "step": "6. retry batch 2",
+      "expectation": "SUCCEEDED; new + changed records applied; SCD2 versions opened",
+      "snapshot": {
+        "fact_rows": 3652,
+        "distinct_order_items": 3652,
+        "distinct_orders": 1724,
+        "customer_versions": 360,
+        "current_customers": 347,
+        "product_versions": 88,
+        "current_products": 75,
+        "recognized_revenue": "19985378.95",
+        "recognized_profit": "5435993.13",
+        "rejected_records": 0,
+        "fact_fingerprint": "76892ab9c547a37986c6993b5045d391"
+      },
+      "status": "SUCCEEDED",
+      "run_id": 6,
+      "message": "batch small-b002 published",
+      "entity_stats": [
+        {
+          "entity": "customers",
+          "received": 68,
+          "valid": 68,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 52,
+          "updated": 16,
+          "unchanged": 0
+        },
+        {
+          "entity": "products",
+          "received": 23,
+          "valid": 23,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 10,
+          "updated": 13,
+          "unchanged": 0
+        },
+        {
+          "entity": "orders",
+          "received": 211,
+          "valid": 211,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 198,
+          "updated": 13,
+          "unchanged": 0
+        },
+        {
+          "entity": "order_items",
+          "received": 413,
+          "valid": 413,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 411,
+          "updated": 2,
+          "unchanged": 0
+        },
+        {
+          "entity": "dim_customer",
+          "received": 68,
+          "valid": 68,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 52,
+          "updated": 13,
+          "unchanged": 3
+        },
+        {
+          "entity": "dim_product",
+          "received": 23,
+          "valid": 23,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 10,
+          "updated": 13,
+          "unchanged": 0
+        },
+        {
+          "entity": "fact_sales",
+          "received": 443,
+          "valid": 443,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 411,
+          "updated": 32,
+          "unchanged": 0
+        }
+      ]
+    },
+    {
+      "step": "7. batch 3 (contains injected data-quality defects)",
+      "expectation": "SUCCEEDED; defects quarantined",
+      "snapshot": {
+        "fact_rows": 4107,
+        "distinct_order_items": 4107,
+        "distinct_orders": 1945,
+        "customer_versions": 430,
+        "current_customers": 400,
+        "product_versions": 99,
+        "current_products": 80,
+        "recognized_revenue": "22395955.50",
+        "recognized_profit": "6222795.10",
+        "rejected_records": 123,
+        "fact_fingerprint": "7e2e52e28d482def0422220500837974"
+      },
+      "status": "SUCCEEDED",
+      "run_id": 7,
+      "message": "batch small-b003 published",
+      "entity_stats": [
+        {
+          "entity": "customers",
+          "received": 81,
+          "valid": 71,
+          "rejected": 10,
+          "duplicates": 2,
+          "inserted": 53,
+          "updated": 18,
+          "unchanged": 0
+        },
+        {
+          "entity": "products",
+          "received": 12,
+          "valid": 12,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 5,
+          "updated": 7,
+          "unchanged": 0
+        },
+        {
+          "entity": "orders",
+          "received": 267,
+          "valid": 251,
+          "rejected": 16,
+          "duplicates": 0,
+          "inserted": 221,
+          "updated": 10,
+          "unchanged": 20
+        },
+        {
+          "entity": "order_items",
+          "received": 565,
+          "valid": 470,
+          "rejected": 95,
+          "duplicates": 25,
+          "inserted": 455,
+          "updated": 0,
+          "unchanged": 15
+        },
+        {
+          "entity": "dim_customer",
+          "received": 71,
+          "valid": 71,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 53,
+          "updated": 17,
+          "unchanged": 1
+        },
+        {
+          "entity": "dim_product",
+          "received": 12,
+          "valid": 12,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 5,
+          "updated": 6,
+          "unchanged": 1
+        },
+        {
+          "entity": "fact_sales",
+          "received": 486,
+          "valid": 486,
+          "rejected": 0,
+          "duplicates": 0,
+          "inserted": 455,
+          "updated": 31,
+          "unchanged": 0
+        }
+      ],
+      "rejections_by_category": {
+        "customers/DUPLICATE": 2,
+        "customers/LATE_ARRIVING_CHANGE": 3,
+        "customers/MISSING_FOREIGN_KEY": 2,
+        "customers/MISSING_REQUIRED_FIELD": 3,
+        "order_items/BUSINESS_RULE_VIOLATION": 3,
+        "order_items/DUPLICATE": 25,
+        "order_items/INVALID_QUANTITY": 10,
+        "order_items/MALFORMED_NUMERIC": 8,
+        "order_items/MALFORMED_ROW": 2,
+        "order_items/MISSING_FOREIGN_KEY": 38,
+        "order_items/MISSING_REQUIRED_FIELD": 3,
+        "order_items/NEGATIVE_AMOUNT": 8,
+        "orders/INVALID_DATE": 4,
+        "orders/MALFORMED_NUMERIC": 2,
+        "orders/MISSING_FOREIGN_KEY": 3,
+        "orders/MISSING_REQUIRED_FIELD": 2,
+        "orders/NEGATIVE_AMOUNT": 2,
+        "orders/UNSUPPORTED_VALUE": 3
+      },
+      "expected_rejections": {
+        "customers": {
+          "DUPLICATE": 2,
+          "LATE_ARRIVING_CHANGE": 3,
+          "MISSING_FOREIGN_KEY": 2,
+          "MISSING_REQUIRED_FIELD": 3
+        },
+        "orders": {
+          "INVALID_DATE": 4,
+          "MALFORMED_NUMERIC": 2,
+          "MISSING_FOREIGN_KEY": 3,
+          "MISSING_REQUIRED_FIELD": 2,
+          "NEGATIVE_AMOUNT": 2,
+          "UNSUPPORTED_VALUE": 3
+        },
+        "order_items": {
+          "BUSINESS_RULE_VIOLATION": 3,
+          "DUPLICATE": 25,
+          "INVALID_QUANTITY": 10,
+          "MALFORMED_NUMERIC": 8,
+          "MALFORMED_ROW": 2,
+          "MISSING_FOREIGN_KEY": 38,
+          "MISSING_REQUIRED_FIELD": 3,
+          "NEGATIVE_AMOUNT": 8
+        }
+      },
+      "quality": [
+        {
+          "check_id": "DQ001",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ002",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ003",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ004",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ005",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ006",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ007",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ008",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ009",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ010",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ011",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ012",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ013",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ014",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ015",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ016",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ017",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ018",
+          "severity": "CRITICAL",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ101",
+          "severity": "WARNING",
+          "status": "FAIL",
+          "violation_count": "123"
+        },
+        {
+          "check_id": "DQ102",
+          "severity": "WARNING",
+          "status": "FAIL",
+          "violation_count": "3"
+        },
+        {
+          "check_id": "DQ103",
+          "severity": "WARNING",
+          "status": "FAIL",
+          "violation_count": "3"
+        },
+        {
+          "check_id": "DQ104",
+          "severity": "WARNING",
+          "status": "PASS",
+          "violation_count": "0"
+        },
+        {
+          "check_id": "DQ105",
+          "severity": "WARNING",
+          "status": "PASS",
+          "violation_count": "0"
+        }
+      ]
+    },
+    {
+      "step": "8. replay batch 3",
+      "expectation": "SKIPPED; unchanged",
+      "snapshot": {
+        "fact_rows": 4107,
+        "distinct_order_items": 4107,
+        "distinct_orders": 1945,
+        "customer_versions": 430,
+        "current_customers": 400,
+        "product_versions": 99,
+        "current_products": 80,
+        "recognized_revenue": "22395955.50",
+        "recognized_profit": "6222795.10",
+        "rejected_records": 123,
+        "fact_fingerprint": "7e2e52e28d482def0422220500837974"
+      },
+      "status": "SKIPPED",
+      "run_id": 8,
+      "message": "identical batch already published; nothing to do (idempotent replay)",
+      "entity_stats": [],
+      "unchanged_vs_previous": true
+    }
+  ],
+  "scd2": {
+    "customer": [
+      {
+        "customer_id": "C000007",
+        "customer_key": "7",
+        "version": "1",
+        "segment": "Standard",
+        "city": "Coimbatore",
+        "state_code": "TN",
+        "effective_from": "2022-03-06 18:30:00+00:00",
+        "effective_to": "2026-01-14 23:53:14+00:00",
+        "is_current": "False",
+        "facts": "36"
+      },
+      {
+        "customer_id": "C000007",
+        "customer_key": "413",
+        "version": "2",
+        "segment": "Premium",
+        "city": "Coimbatore",
+        "state_code": "TN",
+        "effective_from": "2026-01-14 23:53:14+00:00",
+        "effective_to": "9999-12-31 00:00:00+00:00",
+        "is_current": "True",
+        "facts": "4"
+      }
+    ],
+    "product": [
+      {
+        "product_id": "P00004",
+        "product_key": "4",
+        "version": "1",
+        "unit_cost": "2118.67",
+        "list_price": "3499.00",
+        "effective_from": "2022-10-13 04:19:00+00:00",
+        "effective_to": "2026-02-13 13:01:43+00:00",
+        "is_current": "False",
+        "facts": "11"
+      },
+      {
+        "product_id": "P00004",
+        "product_key": "99",
+        "version": "2",
+        "unit_cost": "2156.02",
+        "list_price": "3999.00",
+        "effective_from": "2026-02-13 13:01:43+00:00",
+        "effective_to": "9999-12-31 00:00:00+00:00",
+        "is_current": "True",
+        "facts": "1"
+      }
+    ],
+    "integrity": {
+      "customer_key_outside_validity": 0,
+      "product_key_outside_validity": 0,
+      "customers_with_multiple_current": 0,
+      "facts_with_wrong_historical_cost": 0
+    }
+  }
+}
