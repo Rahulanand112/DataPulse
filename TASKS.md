@@ -35,7 +35,7 @@ Status legend: [x] done & verified · [~] in progress · [ ] not started · [-] 
 ## Phase 7 — Testing & optimisation
 - [x] pytest: 97 tests (21 unit, 76 integration) — all passing
 - [x] Benchmarks B1–B5 with real EXPLAIN ANALYZE BUFFERS (1,016,650-row bench copy)
-- [x] GitHub Actions workflow (.github/workflows/ci.yml) — written, not yet executed on GitHub (no remote)
+- [x] GitHub Actions workflow — run #1 on GitHub passed 2026-12-15 (lint, migrations x2, 97 tests, smoke load, Docker build)
 
 ## Phase 8 — Documentation
 - [x] README, docs/* (generated dictionary, query catalogue, DQ checks), LICENSE, data/samples

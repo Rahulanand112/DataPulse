@@ -1,5 +1,7 @@
 # DataPulse — Enterprise Data Warehouse, ETL and Business Analytics Platform
 
+[![CI](https://github.com/Rahulanand112/DataPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Rahulanand112/DataPulse/actions/workflows/ci.yml)
+
 DataPulse is a SQL-first analytics platform built on **PostgreSQL 16**. It ingests batches of synthetic Indian
 e-commerce data (INR) and validates and quarantines bad records. It then loads a **star-schema warehouse** with
 **SCD Type 1 / Type 2** history, incrementally and idempotently. On top of that it publishes analytical marts and
